@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Atelier Éclat — Tu Imperio de Moda</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Top Editorial HUD -->
+    <header id="hud-top">
+      <div class="hud-brand">
+        <div class="brand-emblem">✦</div>
+        <div>
+          <h1 class="brand-title">Atelier Éclat</h1>
+          <span id="chapter-badge" class="chapter-badge">Cap. 1 · El sueño comienza</span>
+        </div>
+      </div>
+
+      <div class="hud-stats">
+        <div class="stat-pill" title="Fondos de la boutique">
+          <span class="stat-icon">💎</span>
+          <div>
+            <span class="stat-label">Fondos</span>
+            <strong id="stat-money">$500</strong>
+          </div>
+        </div>
+        <div class="stat-pill" title="Prestigio y estilo">
+          <span class="stat-icon">✨</span>
+          <div>
+            <span class="stat-label">Prestigio</span>
+            <strong id="stat-rep">10</strong>
+          </div>
+        </div>
+        <div class="stat-pill" title="Seguidores en Instagram">
+          <span class="stat-icon">📸</span>
+          <div>
+            <span class="stat-label">Seguidores</span>
+            <strong id="stat-followers">120</strong>
+          </div>
+        </div>
+        <div class="stat-pill" title="Prendas en colección">
+          <span class="stat-icon">👗</span>
+          <div>
+            <span class="stat-label">Colección</span>
+            <strong id="stat-collection">0</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-wardrobe" class="hud-btn" title="Ver tu colección">👗 Colección</button>
+        <button id="btn-audio" class="hud-btn icon-only" title="Activar/Silenciar sonido">🔊</button>
+      </div>
+    </header>
+
+    <!-- Main 2.5D Boutique Stage -->
+    <main id="stage-container">
+      <canvas id="game-canvas" width="1200" height="700"></canvas>
+
+      <!-- Floating Mission Tracker -->
+      <aside id="mission-panel" class="glass-card">
+        <div class="mission-header">
+          <span class="mission-eyebrow">MISIÓN ACTUAL</span>
+          <span id="mission-progress-text" class="mission-count">0/3</span>
+        </div>
+        <h2 id="mission-title">Prepara tu boutique</h2>
+        <p id="mission-desc">Mueve el ratón para caminar y haz clic izquierdo en los objetos destacados.</p>
+        <ul id="mission-checklist" class="mission-checklist"></ul>
+      </aside>
+
+      <!-- Context Tooltip / Hover Prompt -->
+      <div id="hover-tooltip" class="hover-tooltip hidden">
+        <span id="hover-title">Objeto</span>
+        <small id="hover-hint">Clic izquierdo para interactuar</small>
+      </div>
+
+      <!-- Controls Hint Bar -->
+      <div id="controls-hint">
+        <span>🖱️ <strong>Mover ratón:</strong> Desplazar a Valeria</span>
+        <span>👆 <strong>Clic izquierdo:</strong> Seleccionar objeto o clienta</span>
+      </div>
+    </main>
+
+    <!-- Story / Chapter Intro Overlay -->
+    <div id="modal-story" class="modal-backdrop hidden">
+      <div class="modal-card story-card">
+        <span id="story-eyebrow" class="modal-eyebrow">CAPÍTULO 1</span>
+        <h2 id="story-title" class="modal-title">El sueño comienza</h2>
+        <p id="story-text" class="story-text"></p>
+        <div class="story-quote" id="story-quote"></div>
+        <button id="btn-story-continue" class="primary-btn">Comenzar capítulo ✦</button>
+      </div>
+    </div>
+
+    <!-- Design Studio Modal (Chapter 2+) -->
+    <div id="modal-design" class="modal-backdrop hidden">
+      <div class="modal-card wide-card">
+        <div class="modal-header">
+          <div>
+            <span class="modal-eyebrow">MESA DE DISEÑO</span>
+            <h2 class="modal-title">Diseña tu próxima prenda</h2>
+          </div>
+          <button class="close-btn" data-close="modal-design">✕</button>
+        </div>
+
+        <div class="design-grid">
+          <div class="design-preview-box">
+            <canvas id="design-preview-canvas" width="260" height="320"></canvas>
+            <div class="design-score-preview">
+              <span>Armonía de estilo:</span>
+              <strong id="design-harmony-label">Elegante · ✦✦✦</strong>
+            </div>
+          </div>
+
+          <div class="design-controls">
+            <div class="control-group">
+              <label>1. Silueta de la prenda</label>
+              <div id="garment-type-list" class="option-pills"></div>
+            </div>
+
+            <div class="control-group">
+              <label>2. Color principal</label>
+              <div id="garment-color-list" class="color-swatches"></div>
+            </div>
+
+            <div class="control-group">
+              <label>3. Detalle / Tejido</label>
+              <div id="garment-fabric-list" class="option-pills"></div>
+            </div>
+
+            <div class="control-group">
+              <label>4. Nombre de la pieza</label>
+              <input id="garment-name-input" type="text" maxlength="28" placeholder="Ej. Vestido Atardecer en París" />
+            </div>
+
+            <div class="design-footer">
+              <span class="cost-tag">Costo de taller: <strong id="design-cost">$80</strong></span>
+              <button id="btn-create-garment" class="primary-btn">Confeccionar prenda ✂️</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Client Styling Modal (Chapter 3+) -->
+    <div id="modal-client" class="modal-backdrop hidden">
+      <div class="modal-card wide-card">
+        <div class="modal-header">
+          <div>
+            <span class="modal-eyebrow">ASESORÍA DE IMAGEN</span>
+            <h2 id="client-modal-name" class="modal-title">Clienta</h2>
+          </div>
+          <button class="close-btn" data-close="modal-client">✕</button>
+        </div>
+
+        <div class="client-layout">
+          <div class="client-brief">
+            <div class="client-avatar-badge" id="client-avatar-emoji">👩🏽‍💼</div>
+            <div class="client-occasion" id="client-occasion-tag">Ocasión especial</div>
+            <p id="client-request-text" class="client-quote"></p>
+            <div class="client-tags" id="client-desired-tags"></div>
+            <div class="client-budget">Presupuesto: <strong id="client-budget-val">$240</strong></div>
+          </div>
+
+          <div class="client-wardrobe-select">
+            <label>Elige una prenda de tu colección para ella:</label>
+            <div id="client-garment-grid" class="garment-grid"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Instagram Campaign Modal (Chapter 4+) -->
+    <div id="modal-instagram" class="modal-backdrop hidden">
+      <div class="modal-card wide-card">
+        <div class="modal-header">
+          <div>
+            <span class="modal-eyebrow">RINCÓN CREATIVO · INSTAGRAM</span>
+            <h2 class="modal-title">Crea tu campaña digital</h2>
+          </div>
+          <button class="close-btn" data-close="modal-instagram">✕</button>
+        </div>
+
+        <div class="insta-grid">
+          <div class="insta-phone-mockup">
+            <div class="insta-phone-header">
+              <span>✦ @atelier.eclat</span>
+              <span>•••</span>
+            </div>
+            <div class="insta-photo-frame" id="insta-photo-frame">
+              <canvas id="insta-preview-canvas" width="220" height="240"></canvas>
+            </div>
+            <div class="insta-phone-footer">
+              <div class="insta-icons">❤️ 💬 ✈️</div>
+              <p id="insta-caption-preview" class="insta-caption">Nueva colección disponible en boutique ✨</p>
+            </div>
+          </div>
+
+          <div class="insta-controls">
+            <div class="control-group">
+              <label>1. Prenda protagonista</label>
+              <select id="insta-garment-select" class="styled-select"></select>
+            </div>
+
+            <div class="control-group">
+              <label>2. Filtro y luz de estudio</label>
+              <div id="insta-filter-list" class="option-pills"></div>
+            </div>
+
+            <div class="control-group">
+              <label>3. Enfoque de la campaña</label>
+              <div id="insta-campaign-list" class="option-pills"></div>
+            </div>
+
+            <div class="design-footer">
+              <span class="cost-tag">Inversión pauta: <strong>$120</strong></span>
+              <button id="btn-publish-insta" class="primary-btn">Publicar campaña 📸</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Boutique Expansion / Empire Modal (Chapter 5 & Upgrades) -->
+    <div id="modal-empire" class="modal-backdrop hidden">
+      <div class="modal-card wide-card">
+        <div class="modal-header">
+          <div>
+            <span class="modal-eyebrow">FASHION EMPIRE</span>
+            <h2 class="modal-title">Expande tu boutique y tu marca</h2>
+          </div>
+          <button class="close-btn" data-close="modal-empire">✕</button>
+        </div>
+        <p class="modal-subtitle">Invierte tus ganancias para transformar tu local en una casa de moda icónica.</p>
+        <div id="upgrades-grid" class="upgrades-grid"></div>
+      </div>
+    </div>
+
+    <!-- Wardrobe / Collection Viewer Modal -->
+    <div id="modal-wardrobe" class="modal-backdrop hidden">
+      <div class="modal-card wide-card">
+        <div class="modal-header">
+          <div>
+            <span class="modal-eyebrow">TU ATELIER</span>
+            <h2 class="modal-title">Colección de Prendas</h2>
+          </div>
+          <button class="close-btn" data-close="modal-wardrobe">✕</button>
+        </div>
+        <div id="wardrobe-full-grid" class="garment-grid"></div>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container"></div>
+  </div>
+
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/garment-art.js"></script>
+  <script src="js/renderer3d.js"></script>
+  <script src="js/game.js"></script>
+</body>
+</html>
